@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bé Học Đổi Đơn Vị Đo</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap');
+
+        :root {
+            --primary: #ff6b6b;
+            --secondary: #4ecdc4;
+            --accent: #feca57;
+            --bg: #f7f1e3;
+            --text: #2d3436;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Nunito', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            background-image: radial-gradient(#ffeaa7 2px, transparent 2px);
+            background-size: 30px 30px;
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            border: 8px solid white;
+            padding: 40px;
+            max-width: 850px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+        }
+
+        h1 {
+            color: var(--primary);
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 0px #ffeaa7;
+            animation: bounce 2s infinite ease-in-out;
+        }
+
+        p.subtitle {
+            font-size: 1.3rem;
+            color: #636e72;
+            margin-bottom: 30px;
+            font-weight: bold;
+        }
+
+        /* Bảng hướng dẫn trực quan */
+        .guide-box {
+            background: #e0f7fa;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 35px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.05);
+        }
+
+        .unit-step {
+            background: white;
+            padding: 15px 25px;
+            border-radius: 15px;
+            font-weight: 900;
+            font-size: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            border: 3px solid;
+            position: relative;
+        }
+        
+        .unit-step::after {
+            content: attr(data-meaning);
+            position: absolute;
+            bottom: -22px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.8rem;
+            white-space: nowrap;
+            color: #636e72;
+            font-weight: bold;
+        }
+
+        .unit-step.m { border-color: #ff6b6b; color: #ff6b6b; }
+        .unit-step.dm { border-color: #feca57; color: #f39c12; }
+        .unit-step.cm { border-color: #4ecdc4; color: #16a085; }
+
+        .arrow {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #b2bec3;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .arrow span {
+            font-size: 0.9rem;
+            background: #ff7675;
+            padding: 4px 10px;
+            border-radius: 12px;
+            color: white;
+            margin-top: 5px;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+        }
+
+        /* Khu vực chọn đổi đơn vị */
+        .converter-area {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+            background: #fff3e0;
+            padding: 30px;
+            border-radius: 20px;
+            border: 3px dashed #feca57;
+        }
+
+        input[type="number"] {
+            width: 140px;
+            font-size: 2.5rem;
+            padding: 10px;
+            border: 4px solid var(--accent);
+            border-radius: 15px;
+            text-align: center;
+            font-weight: 900;
+            color: var(--text);
+            outline: none;
+            transition: 0.3s;
+        }
+        input[type="number"]:focus {
+            border-color: var(--primary);
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.2);
+        }
+
+        select {
+            font-size: 1.8rem;
+            padding: 12px 20px;
+            border: 4px solid var(--secondary);
+            border-radius: 15px;
+            background: white;
+            font-weight: bold;
+            color: var(--text);
+            outline: none;
+            cursor: pointer;
+            transition: 0.3s;
+            appearance: none;
+        }
+        select:focus, select:hover {
+            border-color: var(--primary);
+            box-shadow: 0 5px 15px rgba(78, 205, 196, 0.3);
+        }
+
+        .equals {
+            font-size: 3rem;
+            font-weight: 900;
+            color: var(--primary);
+        }
+
+        .result-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .result-box {
+            font-size: 3rem;
+            font-weight: 900;
+            color: white;
+            background: var(--primary);
+            padding: 10px 30px;
+            border-radius: 20px;
+            min-width: 120px;
+            display: inline-block;
+            box-shadow: 0 10px 20px rgba(255, 107, 107, 0.3);
+            transition: 0.3s;
+        }
+
+        /* Khung giải thích */
+        .explanation {
+            background: #f1f2f6;
+            padding: 25px;
+            border-radius: 20px;
+            font-size: 1.4rem;
+            line-height: 1.6;
+            color: #2f3542;
+            border-left: 10px solid var(--accent);
+            text-align: left;
+            margin-top: 20px;
+            display: none; /* Ẩn mặc định */
+            position: relative;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+        
+        .explanation.visible {
+            display: block;
+            animation: slideUp 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .character {
+            position: absolute;
+            font-size: 4rem;
+            right: 20px;
+            bottom: -20px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        /* Animations */
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(5deg); }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pop {
+            0% { transform: scale(0.8); }
+            50% { transform: scale(1.15); }
+            100% { transform: scale(1); }
+        }
+        .pop-anim {
+            animation: pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* Nút trợ giúp */
+        .btn-magic {
+            background: linear-gradient(45deg, #feca57, #ff9f43);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            border-radius: 50px;
+            box-shadow: 0 8px 15px rgba(254, 202, 87, 0.4);
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+        .btn-magic:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 12px 20px rgba(254, 202, 87, 0.6);
+        }
+        .btn-magic:active {
+            transform: translateY(2px);
+            box-shadow: 0 4px 10px rgba(254, 202, 87, 0.4);
+        }
+
+        /* ---------------- RESPONSIVE / MOBILE ---------------- */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            .container {
+                padding: 20px 15px;
+                border-radius: 20px;
+                border: 4px solid white;
+            }
+            h1 {
+                font-size: 1.8rem;
+            }
+            p.subtitle {
+                font-size: 1.1rem;
+                margin-bottom: 20px;
+            }
+            
+            .guide-box {
+                padding: 15px 10px;
+                gap: 10px;
+            }
+            .unit-step {
+                font-size: 1.2rem;
+                padding: 10px 15px;
+            }
+            .unit-step::after {
+                font-size: 0.75rem;
+                bottom: -18px;
+            }
+            .arrow {
+                font-size: 1.2rem;
+            }
+            .arrow span {
+                font-size: 0.75rem;
+                padding: 2px 6px;
+            }
+
+            .converter-area {
+                padding: 15px 10px;
+                gap: 15px;
+            }
+            input[type="number"] {
+                width: 110px;
+                font-size: 1.8rem;
+                padding: 8px;
+            }
+            select {
+                font-size: 1.2rem;
+                padding: 8px 12px;
+            }
+            .result-group {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            .result-box {
+                font-size: 1.8rem;
+                min-width: 90px;
+                padding: 8px 15px;
+            }
+            .equals {
+                font-size: 2rem;
+            }
+
+            .btn-magic {
+                font-size: 1.2rem;
+                padding: 12px 20px;
+                width: 100%;
+            }
+
+            .explanation {
+                font-size: 1.1rem;
+                padding: 15px;
+                padding-bottom: 50px;
+            }
+            .character {
+                font-size: 3rem;
+                right: 15px;
+                bottom: -5px;
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>📏 Trạm Biến Hình Độ Dài ✨</h1>
+        <p class="subtitle">Cùng bé học cách quy đổi Mét, Đề-xi-mét và Xen-ti-mét nhé!</p>
+
+        <!-- Thang đo trực quan -->
+        <div class="guide-box">
+            <div class="unit-step m" data-meaning="(Mét)">m</div>
+            <div class="arrow">
+                ➡️
+                <span>Thêm 1 số 0</span>
+            </div>
+            <div class="unit-step dm" data-meaning="(Đề-xi-mét)">dm</div>
+            <div class="arrow">
+                ➡️
+                <span>Thêm 1 số 0</span>
+            </div>
+            <div class="unit-step cm" data-meaning="(Xen-ti-mét)">cm</div>
+        </div>
+
+        <!-- Block tính toán -->
+        <div class="converter-area">
+            <input type="number" id="numInput" placeholder="VD: 5" min="0" oninput="convert()" />
+            
+            <select id="fromUnit" onchange="convert()">
+                <option value="m">m (Mét)</option>
+                <option value="dm">dm (Đề-xi-mét)</option>
+                <option value="cm">cm (Xen-ti-mét)</option>
+            </select>
+
+            <div class="equals">👉</div>
+            
+            <div class="result-group">
+                <div class="result-box" id="resultValue">?</div>
+                <select id="toUnit" onchange="convert()">
+                    <option value="m">m</option>
+                    <option value="dm" selected>dm</option>
+                    <option value="cm">cm</option>
+                </select>
+            </div>
+        </div>
+
+        <button class="btn-magic" onclick="convert()">🪄 Xem Giải Thích Nhé!</button>
+
+        <!-- Khung giải thích cho bé -->
+        <div class="explanation" id="explanation">
+            <span id="expText"></span>
+            <div class="character">🦉</div>
+        </div>
+    </div>
+
+    <script>
+        // Gọi hàm lần đầu để màn hình không bị lỗi trắng
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('numInput').value = '5';
+            convert();
+        });
+
+        function convert() {
+            const numInput = document.getElementById('numInput');
+            const inputAmount = numInput.value;
+            const fromUnit = document.getElementById('fromUnit').value;
+            const toUnit = document.getElementById('toUnit').value;
+            const resultBox = document.getElementById('resultValue');
+            const explanationBox = document.getElementById('explanation');
+            const explanationText = document.getElementById('expText');
+            
+            // Xử lý khi chưa nhập gì
+            if (inputAmount === '') {
+                resultBox.textContent = '?';
+                explanationBox.classList.remove('visible');
+                return;
+            }
+
+            const value = parseFloat(inputAmount);
+
+            // Bảng quy đổi (lấy cm làm gốc: 1m = 100cm, 1dm = 10cm, 1cm = 1cm)
+            const factors = {
+                'm': 100,
+                'dm': 10,
+                'cm': 1
+            };
+
+            // Tính toán
+            const resultInCm = value * factors[fromUnit];
+            const finalResult = resultInCm / factors[toUnit];
+
+            // Cập nhật kết quả lên UI
+            resultBox.textContent = finalResult;
+            
+            // Chạy Animation nhảy popping cho kết quả
+            resultBox.classList.remove('pop-anim');
+            void resultBox.offsetWidth; // Trigger reflow để restart CSS animation
+            resultBox.classList.add('pop-anim');
+
+            // ---------------------------------------------------------
+            // TẠO LỜI GIẢI THÍCH DỄ THƯƠNG CHO BÉ HỌC TOÁN LỚP 2
+            // ---------------------------------------------------------
+            let expMsg = '';
+            
+            if (fromUnit === toUnit) {
+                expMsg = `Ơ kìa! Hai đơn vị giống hệt nhau mà. Vậy kết quả giữ nguyên là <b style="color:var(--primary)">${value} ${toUnit}</b> nhé! 🪄`;
+            } 
+            else if(factors[fromUnit] > factors[toUnit]) {
+                // Đổi từ đơn vị LỚN sang BÉ -> Thêm số 0 (Nhân lên)
+                if(fromUnit === 'm' && toUnit === 'dm') {
+                    expMsg = `Đổi từ <b>Mét (m)</b> xuống mức kế tiếp là <b>Đề-xi-mét (dm)</b>, bé chỉ cần viết thêm <b>1 chữ số 0</b> vào sau thui!<br><br>👉 Bé lấy ${value} thêm chữ số 0 bằng <b style="color:var(--primary)">${finalResult}</b> nha! 🎈`;
+                } 
+                else if (fromUnit === 'dm' && toUnit === 'cm') {
+                    expMsg = `Từ mức <b>Đề-xi-mét (dm)</b> bước xuống <b>Xen-ti-mét (cm)</b>, bé giúp bạn ấy gài thêm <b>1 chữ số 0</b> nhé!<br><br>👉 Bé viết ${value} và thêm 1 chữ số 0 để biến thành <b style="color:var(--primary)">${finalResult}</b>! 🌟`;
+                } 
+                else if (fromUnit === 'm' && toUnit === 'cm') {
+                    expMsg = `Ui cha! Đi xa quá, từ <b>Mét (m)</b> nhảy vọt qua dm rồi đến <b>Xen-ti-mét (cm)</b> luôn. Đoạn đường này bé phải thưởng thêm tới <b>2 chữ số 0</b> lận nha!<br><br>👉 Viết ${value} thêm hai số 00 là ra ngay <b style="color:var(--primary)">${finalResult}</b>! 🚀`;
+                }
+            } 
+            else {
+                // Đổi từ đơn vị BÉ sang LỚN -> Bớt số 0 (Chia đi)
+                // Lớp 2 thường chỉ bớt đi số dư vòng chẵn chục/trăm. Ta chặn số dư lẻ bằng code nếu lỡ nhập bậy.
+                if(value % (factors[toUnit] / factors[fromUnit]) !== 0) {
+                    expMsg = `Hihi khó quá ta! Lên lớp 2 bé chỉ cần biết đổi số có cất đủ chữ số 0 thôi. Số này không chẵn, nhưng máy tính vẫn tính ra là <b style="color:var(--primary)">${finalResult}</b> đó con! 🤔`;
+                } else {
+                    if(fromUnit === 'dm' && toUnit === 'm') {
+                        expMsg = `Từ <b>dm</b> đi lùi về nhà lớn hơn là <b>m</b>, chúng mình phải cất bớt đi <b>1 chữ số 0</b> đi nè!<br><br>👉 Bé lấy ${value} gạch bỏ 1 số 0 ở cuối, chỉ còn <b style="color:var(--primary)">${finalResult}</b> thôi. ✂️`;
+                    } 
+                    else if (fromUnit === 'cm' && toUnit === 'dm') {
+                        expMsg = `Từ bé tí <b>cm</b> trở về lớn hơn là <b>dm</b>, bé giúp bạn ấy bớt đi <b>1 chữ số 0</b> nhé!<br><br>👉 Bé lấy ${value} bỏ đuôi 1 chữ số 0 sẽ ra <b style="color:var(--primary)">${finalResult}</b>. 🎀`;
+                    } 
+                    else if (fromUnit === 'cm' && toUnit === 'm') {
+                        expMsg = `Đi đường dài từ siêu nhỏ <b>cm</b> về tận nhà to bự <b>m</b>, bé nhớ che đi tới <b>2 chữ số 0</b> lận nha!<br><br>👉 Lấy ${value} che hai chữ số 0 ở cuối đi là ra kết quả <b style="color:var(--primary)">${finalResult}</b> nè! 🏠`;
+                    }
+                }
+            }
+
+            // Hiển thị nội dung
+            explanationText.innerHTML = expMsg;
+            explanationBox.classList.add('visible');
+        }
+    </script>
+</body>
+</html>
